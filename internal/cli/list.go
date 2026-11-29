@@ -33,7 +33,7 @@ func newListCmd() *cobra.Command {
 			var rows [][]string
 			for _, key := range keys {
 				e := m.Extracts[key]
-				rows = entryRows(rows, []string{key, e.Version, e.Pin, m.Repos[pkgGo]}, e)
+				rows = entryRows(rows, []string{key, e.Version, e.Pin, m.Sources[pkgGo]}, e)
 			}
 			colors := []func(string) string{nil, colorfn("info"), nil, nil, nil, nil}
 			printTable([]string{"name", "version", "pin", "uri", "type", "target"}, rows, colors)
@@ -78,7 +78,7 @@ func newOutdatedCmd() *cobra.Command {
 					continue
 				}
 				if godl.Compare(target.Version, e.Version) > 0 {
-					rows = entryRows(rows, []string{key, e.Version, godl.Display(target.Version), e.Pin, m.Repos[pkgGo]}, e)
+					rows = entryRows(rows, []string{key, e.Version, godl.Display(target.Version), e.Pin, m.Sources[pkgGo]}, e)
 					keys = append(keys, key)
 				}
 			}

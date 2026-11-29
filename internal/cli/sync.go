@@ -188,7 +188,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 	}
 	var rows [][]string
 	for _, c := range changes {
-		rows = append(rows, []string{c.key, c.prev.Version, godl.Display(c.target.Version), c.prev.Pin, m.Repos[pkgGo]})
+		rows = append(rows, []string{c.key, c.prev.Version, godl.Display(c.target.Version), c.prev.Pin, m.Sources[pkgGo]})
 	}
 	colors := []func(string) string{nil, colorfn("old"), colorfn("new"), nil, nil}
 	if gate([]string{"name", "version", "update", "pin", "uri"}, rows, colors, fmt.Sprintf("update %d toolchain(s)", len(changes))) {
@@ -297,7 +297,7 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 		bins[name] = binKey
 	}
 
-	m.Repos[pkgGo] = config.Source
+	m.Sources[pkgGo] = config.Source
 	m.Extracts[c.key] = config.Entry{Pin: manifest.Pin(c.pin), Version: version, Assets: []string{file.Filename}, Bin: bins}
 	if err := config.SaveManifest(m); err != nil {
 		m.Extracts[c.key] = c.prev

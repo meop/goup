@@ -41,7 +41,7 @@ func runUninstall(cmd *cobra.Command, args []string) error {
 	var rows [][]string
 	for _, key := range keys {
 		e := m.Extracts[key]
-		rows = append(rows, []string{key, e.Version, e.Pin, m.Repos[pkgGo], strings.Join(e.Assets, ", ")})
+		rows = append(rows, []string{key, e.Version, e.Pin, m.Sources[pkgGo], strings.Join(e.Assets, ", ")})
 	}
 	colors := []func(string) string{nil, colorfn("info"), nil, nil, nil}
 	if !gate([]string{"name", "version", "pin", "uri", "assets"}, rows, colors, "uninstall "+strings.Join(keys, ", ")) {

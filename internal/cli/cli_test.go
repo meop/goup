@@ -79,7 +79,7 @@ func goDev(t *testing.T, elsewhere []string, versions ...string) {
 
 func save(t *testing.T, extracts map[string]config.Entry) *config.Manifest {
 	t.Helper()
-	m := &config.Manifest{Repos: map[string]string{config.Package: config.Source}, Extracts: extracts}
+	m := &config.Manifest{Sources: map[string]string{config.Package: config.Source}, Extracts: extracts}
 	if err := config.SaveManifest(m); err != nil {
 		t.Fatal(err)
 	}

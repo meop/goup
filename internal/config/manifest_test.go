@@ -25,7 +25,7 @@ func TestManifestStartsEmpty(t *testing.T) {
 func TestManifestRoundTrip(t *testing.T) {
 	home := withHome(t)
 	want := &Manifest{
-		Repos: map[string]string{Package: Source},
+		Sources: map[string]string{Package: Source},
 		Extracts: map[string]Entry{
 			"go":      {Pin: "latest", Version: "1.27.2", Bin: map[string]string{"go": "bin/go"}},
 			"go@1.26": {Pin: "minor", Version: "1.26.9", Bin: map[string]string{"go@1.26": "bin/go"}},
@@ -35,7 +35,7 @@ func TestManifestRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := LoadManifest()
-	if err != nil || len(got.Extracts) != 2 || got.Extracts["go@1.26"].Version != "1.26.9" || got.Repos["go"] != "go.dev/dl" {
+	if err != nil || len(got.Extracts) != 2 || got.Extracts["go@1.26"].Version != "1.26.9" || got.Sources["go"] != "go.dev/dl" {
 		t.Fatalf("loaded %+v, %v", got, err)
 	}
 	dir := filepath.Join(home, ".goup")

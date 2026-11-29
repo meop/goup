@@ -17,7 +17,7 @@ type (
 )
 
 // Package is the one package goup manages, and Source where its releases
-// come from, as the manifest's repo map records them.
+// come from, as the manifest's source map records them.
 const (
 	Package = "go"
 	Source  = "go.dev/dl"

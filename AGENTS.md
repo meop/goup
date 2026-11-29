@@ -113,7 +113,7 @@ Both are ghpm's, through golie. `~/.goup/manifest.json`:
 
 ```json
 {
-  "repo": { "go": "go.dev/dl" },
+  "source": { "go": "go.dev/dl" },
   "extract": {
     "go@1.26": { "pin": "minor", "version": "1.26.9", "assets": ["go1.26.9.linux-amd64.tar.gz"], "bin": { "go": "bin/go", "gofmt": "bin/gofmt" } }
   }
