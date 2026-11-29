@@ -1,5 +1,5 @@
 // Package store names ~/.goup. The layout inside it is golie's, the same one
-// ghpm keeps in ~/.ghpm.
+// gitbin keeps in ~/.gitbin.
 package store
 
 import (

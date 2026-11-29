@@ -10,7 +10,7 @@ import (
 	"github.com/meop/goup/internal/config"
 )
 
-// pkgGo is the one package goup manages: the name ghpm would be given, and
+// pkgGo is the one package goup manages: the name gitbin would be given, and
 // the one every goup command leaves off.
 const pkgGo = config.Package
 

@@ -17,7 +17,7 @@ import (
 	"github.com/meop/goup/internal/godl"
 )
 
-// a pin is ghpm's with the package left off, and the key list prints is
+// a pin is gitbin's with the package left off, and the key list prints is
 // taken too
 func TestParsePin(t *testing.T) {
 	for arg, want := range map[string]string{
@@ -130,7 +130,7 @@ func TestListNamesMode(t *testing.T) {
 	}
 }
 
-// a bare install follows go's newest release, a pin is recorded at ghpm's
+// a bare install follows go's newest release, a pin is recorded at gitbin's
 // level for it, and installing another channel says which one it replaces
 func TestInstallGate(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
@@ -281,7 +281,7 @@ func TestFind(t *testing.T) {
 	}
 }
 
-// tidy is ghpm's over ~/.goup: with everything accounted for it says so
+// tidy is gitbin's over ~/.goup: with everything accounted for it says so
 func TestTidyNothing(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	output := capture(t)

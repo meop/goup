@@ -73,7 +73,7 @@ func TestUpgradeOfTheInstalledGoup(t *testing.T) {
 }
 
 // a goup that runs from anywhere but ~/.goup/bin was put there by something
-// else — ghpm, go install, a build — and replacing it in place would leave
+// else — gitbin, go install, a build — and replacing it in place would leave
 // that describing a binary it did not install. It is refused in one line,
 // before the release page is asked anything, and whether or not the install
 // script's own copy is also on the machine

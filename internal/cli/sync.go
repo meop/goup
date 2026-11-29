@@ -77,7 +77,7 @@ func newSyncCmd() *cobra.Command {
 }
 
 // runAdd puts go on the channel asked for, latest when none is. The
-// channel is the manifest key ghpm would use ("go", "go@1.26"), and only one
+// channel is the manifest key gitbin would use ("go", "go@1.26"), and only one
 // is kept: once the new one is in, any other is dropped, its shims among
 // them unless the new one stamped the same names.
 func runAdd(cmd *cobra.Command, args []string) error {
@@ -226,7 +226,7 @@ func applyAll(ctx context.Context, m *config.Manifest, changes []change) (done i
 	return done, failed
 }
 
-// apply brings one toolchain to its target release, the way ghpm installs a
+// apply brings one toolchain to its target release, the way gitbin installs a
 // package: the archive into the download cache, unpacked into the install's
 // own extract dir, a shim per command, and then the manifest entry.
 //

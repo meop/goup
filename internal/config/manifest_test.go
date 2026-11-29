@@ -21,7 +21,7 @@ func TestManifestStartsEmpty(t *testing.T) {
 	}
 }
 
-// the manifest is ghpm's, kept at ~/.goup/manifest.json
+// the manifest is gitbin's, kept at ~/.goup/manifest.json
 func TestManifestRoundTrip(t *testing.T) {
 	home := withHome(t)
 	want := &Manifest{

@@ -21,8 +21,8 @@ import (
 
 // parsePin turns an argument into what a toolchain is pinned to: nothing for
 // the one that follows go's newest release, a line ("1.26") or one release
-// ("1.26.4"). goup's one package is go, so the argument is ghpm's with the
-// name left off — "1.26" for ghpm's "go@1.26", "latest" for a bare "go" — and
+// ("1.26.4"). goup's one package is go, so the argument is gitbin's with the
+// name left off — "1.26" for gitbin's "go@1.26", "latest" for a bare "go" — and
 // the key itself is taken too, since it is what list prints.
 func parsePin(arg string) (string, error) {
 	typed := strings.ToLower(strings.TrimSpace(arg))
@@ -96,7 +96,7 @@ func cached(path, sha string) bool {
 }
 
 // entryRows is one row per shim of an install, behind the leading columns
-// prefix gives: ghpm's list rows, where the type is always bin.
+// prefix gives: gitbin's list rows, where the type is always bin.
 func entryRows(rows [][]string, prefix []string, e config.Entry) [][]string {
 	names := make([]string, 0, len(e.Bin))
 	for name := range e.Bin {

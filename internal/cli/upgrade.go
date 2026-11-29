@@ -22,7 +22,7 @@ var self = upgrade.Self{Name: "goup", ReleasesURL: "https://github.com/meop/goup
 
 // installedSelf is self held to the one place goup upgrades itself from:
 // ~/.goup/bin, where its installer puts it. A goup that runs from anywhere
-// else — ghpm's, go install's, a build — is upgraded by what put it there.
+// else — gitbin's, go install's, a build — is upgraded by what put it there.
 func installedSelf() (upgrade.Self, error) {
 	l, err := store.Layout()
 	if err != nil {

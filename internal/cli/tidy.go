@@ -30,7 +30,7 @@ func newTidyCmd() *cobra.Command {
 	return cmd
 }
 
-// runTidy is ghpm's tidy over ~/.goup: what is broken or orphaned is found
+// runTidy is gitbin's tidy over ~/.goup: what is broken or orphaned is found
 // and removed by golie's tidy, and each kind is shown and confirmed on its
 // own here.
 func runTidy(cmd *cobra.Command, args []string) error {
