@@ -9,6 +9,7 @@ import (
 
 	"github.com/meop/golie/shim"
 	"github.com/meop/golie/tidy"
+	"github.com/meop/golie/ui"
 
 	"github.com/meop/goup/internal/config"
 	"github.com/meop/goup/internal/store"
@@ -54,16 +55,16 @@ func runTidy(cmd *cobra.Command, args []string) error {
 
 	if all, _ := cmd.Flags().GetBool("all"); all {
 		if dryRun {
-			print("remove all cached assets in %s", dirs.Downloads)
+			ui.Out("remove all cached assets in %s", dirs.Downloads)
 			return nil
 		}
-		if !promptConfirm("remove all download(s)") {
+		if !ui.Confirm("remove all download(s)") {
 			return nil
 		}
 		if err := os.RemoveAll(dirs.Downloads); err != nil {
 			return fail("%v", err)
 		}
-		printPass("removed all cached assets")
+		ui.Pass("removed all cached assets")
 		return nil
 	}
 
@@ -72,17 +73,9 @@ func runTidy(cmd *cobra.Command, args []string) error {
 	b3 := cleanOrphanedExtracts(m, dirs)
 	b4 := cleanOrphanedDownloads(m, dirs)
 	if !b1 && !b2 && !b3 && !b4 {
-		print("nothing to tidy")
+		ui.Out("nothing to tidy")
 	}
 	return nil
-}
-
-// dryRunBail prints the shared dry-run closing message and returns true (the
-// "there was something to report" signal every clean* function returns).
-func dryRunBail() bool {
-	sep()
-	print(msgDryRun)
-	return true
 }
 
 // cleanBrokenInstalls removes manifest entries whose extract dir is gone, and
@@ -96,28 +89,24 @@ func cleanBrokenInstalls(m *config.Manifest, dirs tidy.Dirs) bool {
 	for i, it := range items {
 		rows[i] = []string{it.Key, it.Issue}
 	}
-	printTable([]string{"name", "issue"}, rows, nil)
-	if dryRun {
-		return dryRunBail()
-	}
-	if !promptConfirm(fmt.Sprintf("remove %d broken install(s)", len(items))) {
+	if !ui.Gate([]string{"name", "issue"}, rows, nil, fmt.Sprintf("remove %d broken install(s)", len(items))) {
 		return true
 	}
 	touched := false
 	for _, it := range items {
 		changed, stuck := tidy.RemoveBroken(m, it, dirs)
 		for _, st := range stuck {
-			printFail("%s: could not remove shim: %v", filepath.Base(st.Path), st.Err)
+			ui.Fail("%s: could not remove shim: %v", filepath.Base(st.Path), st.Err)
 		}
 		touched = touched || changed
 	}
 	if touched {
 		if err := config.SaveManifest(m); err != nil {
-			printFail("could not save manifest: %v", err)
+			ui.Fail("could not save manifest: %v", err)
 			return true
 		}
 	}
-	printPass("removed %d broken install(s)", len(items))
+	ui.Pass("removed %d broken install(s)", len(items))
 	return true
 }
 
@@ -132,23 +121,19 @@ func cleanOrphanedBinShims(m *config.Manifest, dirs tidy.Dirs) bool {
 	for i, p := range paths {
 		rows[i] = []string{filepath.Base(p)}
 	}
-	printTable([]string{"name"}, rows, nil)
-	if dryRun {
-		return dryRunBail()
-	}
-	if !promptConfirm(fmt.Sprintf("remove %d orphaned bin(s)", len(paths))) {
+	if !ui.Gate([]string{"name"}, rows, nil, fmt.Sprintf("remove %d orphaned bin(s)", len(paths))) {
 		return true
 	}
 	removed := 0
 	for _, p := range paths {
 		if err := os.Remove(p); err != nil {
-			printFail("%s: %v", p, err)
+			ui.Fail("%s: %v", p, err)
 			continue
 		}
 		removed++
 	}
 	if removed > 0 {
-		printPass("removed %d orphaned bin(s)", removed)
+		ui.Pass("removed %d orphaned bin(s)", removed)
 	}
 	return true
 }
@@ -168,23 +153,19 @@ func cleanOrphanedExtracts(m *config.Manifest, dirs tidy.Dirs) bool {
 		}
 		rows[i] = []string{o.Key, state}
 	}
-	printTable([]string{"name", "state"}, rows, nil)
-	if dryRun {
-		return dryRunBail()
-	}
-	if !promptConfirm(fmt.Sprintf("remove %d orphaned extract(s)", len(orphans))) {
+	if !ui.Gate([]string{"name", "state"}, rows, nil, fmt.Sprintf("remove %d orphaned extract(s)", len(orphans))) {
 		return true
 	}
 	removed := 0
 	for _, o := range orphans {
 		if err := tidy.PruneExtract(o.Path, dirs.Extracts); err != nil {
-			printFail("%s: %v", o.Path, err)
+			ui.Fail("%s: %v", o.Path, err)
 			continue
 		}
 		removed++
 	}
 	if removed > 0 {
-		printPass("removed %d orphaned extract(s)", removed)
+		ui.Pass("removed %d orphaned extract(s)", removed)
 	}
 	return true
 }
@@ -200,24 +181,20 @@ func cleanOrphanedDownloads(m *config.Manifest, dirs tidy.Dirs) bool {
 	for i, o := range orphans {
 		rows[i] = []string{pkgGo, o.Version, o.File}
 	}
-	printTable([]string{"package", "version", "file"}, rows, nil)
-	if dryRun {
-		return dryRunBail()
-	}
-	if !promptConfirm(fmt.Sprintf("remove %d orphaned download(s)", len(orphans))) {
+	if !ui.Gate([]string{"package", "version", "file"}, rows, nil, fmt.Sprintf("remove %d orphaned download(s)", len(orphans))) {
 		return true
 	}
 	removed := 0
 	for _, o := range orphans {
 		if err := os.Remove(o.Path); err != nil && !os.IsNotExist(err) {
-			printFail("%s: %v", o.Path, err)
+			ui.Fail("%s: %v", o.Path, err)
 			continue
 		}
 		removed++
 	}
 	tidy.PruneEmptyDirs(dirs.Downloads)
 	if removed > 0 {
-		printPass("removed %d orphaned download(s)", removed)
+		ui.Pass("removed %d orphaned download(s)", removed)
 	}
 	return true
 }

@@ -8,6 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/meop/golie/ui"
+
 	"github.com/meop/goup/internal/config"
 	"github.com/meop/goup/internal/godl"
 )
@@ -42,7 +44,7 @@ func runFind(cmd *cobra.Command, args []string) error {
 		return err != nil
 	})
 	if len(releases) == 0 {
-		print("no releases for %s/%s", runtime.GOOS, runtime.GOARCH)
+		ui.Out("no releases for %s/%s", runtime.GOOS, runtime.GOARCH)
 		return nil
 	}
 
@@ -51,9 +53,9 @@ func runFind(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 	for _, term := range args {
-		sep()
+		ui.Break()
 		if len(args) > 1 {
-			print("find: %s", term)
+			ui.Out("find: %s", term)
 		}
 		var matches []godl.Release
 		if pin, err := parsePin(term); err == nil {
@@ -63,7 +65,7 @@ func runFind(cmd *cobra.Command, args []string) error {
 			matches = godl.Found(releases, pin)
 		}
 		if len(matches) == 0 {
-			print("no releases matching %q", term)
+			ui.Out("no releases matching %q", term)
 			continue
 		}
 		printReleases(m, matches)
@@ -88,7 +90,8 @@ func printReleases(m *config.Manifest, releases []godl.Release) {
 		added = added || len(names) > 0
 		rows[i] = []string{versions[i], strings.Join(names, ", ")}
 	}
-	if printNameList(versions) {
+	if ui.NamesOnly() {
+		ui.Names(versions)
 		return
 	}
 	headers := []string{"version", "name"}
@@ -98,5 +101,5 @@ func printReleases(m *config.Manifest, releases []godl.Release) {
 			rows[i] = rows[i][:1]
 		}
 	}
-	printTable(headers, rows, nil)
+	ui.Table(headers, rows, nil)
 }

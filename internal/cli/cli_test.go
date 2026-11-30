@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -38,20 +39,24 @@ func TestParsePin(t *testing.T) {
 	}
 }
 
-// capture points both of a command's outputs at buffers and returns what it
-// wrote since the last call, names and prose together.
+// capture points a command's output at a buffer and returns what it wrote
+// since the last call.
 func capture(t *testing.T) func() string {
 	t.Helper()
-	var names, prose bytes.Buffer
-	stdout = &names
+	var buf bytes.Buffer
 	ui.Reset()
-	ui.SetOutput(&prose)
-	t.Cleanup(func() { stdout = os.Stdout; ui.SetOutput(os.Stdout); ui.Reset() })
+	ui.SetOutput(&buf)
+	t.Cleanup(func() {
+		ui.SetOutput(os.Stdout)
+		ui.Reset()
+		ui.SetNames(ui.NamesOff)
+		ui.SetPreview(false)
+		ui.SetAssumeYes(false)
+	})
 	return func() string {
 		defer ui.Reset()
-		defer names.Reset()
-		defer prose.Reset()
-		return names.String() + prose.String()
+		defer buf.Reset()
+		return buf.String()
 	}
 }
 
@@ -93,23 +98,21 @@ func TestListNamesMode(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	output := capture(t)
 	list := newListCmd()
-	run := func(flag *bool, args ...string) string {
+	run := func(mode ui.NamesMode, args ...string) string {
 		t.Helper()
-		if flag != nil {
-			*flag = true
-			defer func() { *flag = false }()
-		}
+		ui.SetNames(mode)
+		defer ui.SetNames(ui.NamesOff)
 		if err := list.RunE(list, args); err != nil {
 			t.Fatal(err)
 		}
 		return output()
 	}
 
-	if got := run(nil); got != msgNoneInstalled+"\n" {
+	if got := run(ui.NamesOff); got != msgNoneInstalled+"\n" {
 		t.Errorf("without the flag the empty list is said, got %q", got)
 	}
-	for _, flag := range []*bool{&longNames, &shortNames} {
-		if got := run(flag); got != "" {
+	for _, mode := range []ui.NamesMode{ui.NamesLong, ui.NamesShort} {
+		if got := run(mode); got != "" {
 			t.Errorf("names mode printed %q with nothing installed", got)
 		}
 	}
@@ -117,15 +120,15 @@ func TestListNamesMode(t *testing.T) {
 	save(t, map[string]config.Entry{
 		"go@1.26": {Pin: "minor", Version: "1.26.9", Bin: map[string]string{"go": "bin/go", "gofmt": "bin/gofmt"}},
 	})
-	for _, flag := range []*bool{&longNames, &shortNames} {
-		if got := run(flag); got != "go@1.26\n" {
+	for _, mode := range []ui.NamesMode{ui.NamesLong, ui.NamesShort} {
+		if got := run(mode); got != "go@1.26\n" {
 			t.Errorf("names mode printed %q", got)
 		}
 	}
 	// a row per shim, under the channel, the release and the pin level
 	want := "name    version pin   uri       type target\n----    ------- ---   ---       ---- ------\n" +
 		"go@1.26 1.26.9  minor go.dev/dl bin  go\ngo@1.26 1.26.9  minor go.dev/dl bin  gofmt\n"
-	if got := run(nil); got != want {
+	if got := run(ui.NamesOff); got != want {
 		t.Errorf("list printed %q", got)
 	}
 }
@@ -136,8 +139,7 @@ func TestInstallGate(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	goDev(t, nil, "go1.28rc1", "go1.27.2", "go1.27.1", "go1.26.9", "go1.25.3")
 	output := capture(t)
-	dryRun = true
-	defer func() { dryRun = false }()
+	ui.SetPreview(true)
 	install := newAddCmd()
 	run := func(args ...string) string {
 		t.Helper()
@@ -145,7 +147,7 @@ func TestInstallGate(t *testing.T) {
 		return output()
 	}
 
-	latest := "name version pin    uri       replaces\n---- ------- ---    ---       --------\ngo   1.27.2  latest go.dev/dl \n\n" + msgDryRun + "\n"
+	latest := "name version pin    uri       replaces\n---- ------- ---    ---       --------\ngo   1.27.2  latest go.dev/dl \n\n" + ui.PreviewMsg + "\n"
 	if got := run(); got != latest {
 		t.Errorf("install printed %q", got)
 	}
@@ -167,7 +169,7 @@ func TestInstallGate(t *testing.T) {
 	}
 
 	save(t, map[string]config.Entry{"go": {Pin: "latest", Version: "1.27.1", Bin: map[string]string{"go": "bin/go", "gofmt": "bin/gofmt"}}})
-	want := "name    version pin   uri       replaces\n----    ------- ---   ---       --------\ngo@1.26 1.26.9  minor go.dev/dl go 1.27.1\n\n" + msgDryRun + "\n"
+	want := "name    version pin   uri       replaces\n----    ------- ---   ---       --------\ngo@1.26 1.26.9  minor go.dev/dl go 1.27.1\n\n" + ui.PreviewMsg + "\n"
 	if got := run("1.26"); got != want {
 		t.Errorf("install of another channel printed %q", got)
 	}
@@ -192,8 +194,7 @@ func TestUpdateGate(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	goDev(t, nil, "go1.27.2", "go1.27.1", "go1.26.9", "go1.25.14", "go1.25.3")
 	output := capture(t)
-	dryRun = true
-	defer func() { dryRun = false }()
+	ui.SetPreview(true)
 	update := newSyncCmd()
 	run := func() string {
 		t.Helper()
@@ -208,7 +209,7 @@ func TestUpdateGate(t *testing.T) {
 		t.Error("update took a channel")
 	}
 	save(t, map[string]config.Entry{"go": {Pin: "latest", Version: "1.27.1"}})
-	outdated := "name version update pin    uri\n---- ------- ------ ---    ---\ngo   1.27.1  1.27.2 latest go.dev/dl\n\n" + msgDryRun + "\n"
+	outdated := "name version update pin    uri\n---- ------- ------ ---    ---\ngo   1.27.1  1.27.2 latest go.dev/dl\n\n" + ui.PreviewMsg + "\n"
 	if got := run(); got != outdated {
 		t.Errorf("update printed %q", got)
 	}
@@ -228,7 +229,7 @@ func TestUpdateGate(t *testing.T) {
 	force = false
 	reinstall = true
 	defer func() { reinstall = false }()
-	current := "name    version update pin   uri\n----    ------- ------ ---   ---\ngo@1.26 1.26.9  1.26.9 minor go.dev/dl\n\n" + msgDryRun + "\n"
+	current := "name    version update pin   uri\n----    ------- ------ ---   ---\ngo@1.26 1.26.9  1.26.9 minor go.dev/dl\n\n" + ui.PreviewMsg + "\n"
 	if got := run(); got != current {
 		t.Errorf("update --reinstall of a current go printed %q", got)
 	}
@@ -271,8 +272,7 @@ func TestFind(t *testing.T) {
 	if got := run("1.27"); got != "version name\n------- ----\n1.27.2  go, go@1.27\n1.27.1  \n" {
 		t.Errorf("find 1.27 with toolchains installed printed %q", got)
 	}
-	longNames = true
-	defer func() { longNames = false }()
+	ui.SetNames(ui.NamesLong)
 	if got := run("1.27"); got != "1.27.2\n1.27.1\n" {
 		t.Errorf("find 1.27 --long-names printed %q", got)
 	}
@@ -294,21 +294,19 @@ func TestTidyNothing(t *testing.T) {
 	}
 }
 
-// --yes skips the confirm line, not the step: the work after a gate starts
-// after a blank, as it does under a confirm, and its lines run tight
-func TestGateYesStartsTheWorkAfterABlank(t *testing.T) {
-	out := capture(t)
-	yes = true
-	t.Cleanup(func() { yes = false })
-
-	if !gate([]string{"name"}, [][]string{{"go"}}, nil, "proceed?") {
-		t.Fatal("gate declined under --yes")
+// a closing table is what failed, by name, and the run ends silent: what it
+// had to say is said
+func TestClosing(t *testing.T) {
+	output := capture(t)
+	if err := closing(nil); err != nil || output() != "" {
+		t.Errorf("closing nothing = %v, printed %q", err, output())
 	}
-	print("go: asset fetching [go.tar.gz]...")
-	print("go: bin found [bin/go]")
-
-	want := "name\n----\ngo\n\ngo: asset fetching [go.tar.gz]...\ngo: bin found [bin/go]\n"
-	if got := out(); got != want {
-		t.Errorf("got %q, want %q", got, want)
+	failed := []ui.Failure{{Name: "go@1.27", Reason: "b"}, {Name: "go", Reason: "a"}}
+	if err := closing(failed); !errors.Is(err, errSilent) {
+		t.Errorf("closing = %v, want errSilent", err)
+	}
+	want := "✗ 2 toolchain(s) failed\n\nname    reason\n----    ------\ngo      a\ngo@1.27 b\n"
+	if got := output(); got != want {
+		t.Errorf("closing printed %q, want %q", got, want)
 	}
 }

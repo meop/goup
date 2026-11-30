@@ -15,6 +15,7 @@ import (
 	"github.com/meop/golie/layout"
 	"github.com/meop/golie/manifest"
 	"github.com/meop/golie/tidy"
+	"github.com/meop/golie/ui"
 
 	"github.com/meop/goup/internal/config"
 	"github.com/meop/goup/internal/godl"
@@ -102,7 +103,7 @@ func runAdd(cmd *cobra.Command, args []string) error {
 	key := keyOf(pin)
 	prev, exists := m.Extracts[key]
 	if exists && !reinstall {
-		print("%s: already installed → %s", key, prev.Version)
+		ui.Out("%s: already installed → %s", key, prev.Version)
 		return nil
 	}
 	var r resolver
@@ -118,19 +119,19 @@ func runAdd(cmd *cobra.Command, args []string) error {
 	}
 	rows := [][]string{{key, godl.Display(target.Version), manifest.Pin(pin), config.Source, strings.Join(replaces, ", ")}}
 	colors := []func(string) string{nil, colorfn("new"), nil, nil, colorfn("old")}
-	if !gate([]string{"name", "version", "pin", "uri", "replaces"}, rows, colors, "install "+key) {
+	if !ui.Gate([]string{"name", "version", "pin", "uri", "replaces"}, rows, colors, "install "+key) {
 		return nil
 	}
 	done, failed := applyAll(ctx, m, []change{{key: key, pin: pin, prev: prev, target: target}})
 	if done == 0 {
-		return closing(failed)
+		return closing(failed, key)
 	}
 	if len(others) > 0 {
 		failed = append(failed, dropAll(m, others, m.Extracts[key].Bin)...)
 	}
-	printPass("installed %s → %s", key, godl.Display(target.Version))
+	ui.Pass("installed %s → %s", key, godl.Display(target.Version))
 	warnPath()
-	return closing(failed)
+	return closing(failed, key)
 }
 
 // runSync moves what was installed and nothing else: with nothing installed
@@ -148,15 +149,15 @@ func runSync(cmd *cobra.Command, args []string) error {
 		return fail("could not load manifest: %v", err)
 	}
 	if len(m.Extracts) == 0 {
-		print(msgNoneInstalled)
+		ui.Out(msgNoneInstalled)
 		return nil
 	}
 
 	var keys []string
-	var failed []failedItem
+	var failed []ui.Failure
 	for _, key := range m.Keys() {
 		if e := m.Extracts[key]; e.Pin == manifest.PinFixed {
-			print("%s: fixed at %s, skipping", key, e.Version)
+			ui.Out("%s: fixed at %s, skipping", key, e.Version)
 			continue
 		}
 		keys = append(keys, key)
@@ -172,8 +173,8 @@ func runSync(cmd *cobra.Command, args []string) error {
 		prev := m.Extracts[key]
 		target, err := r.resolve(ctx, pin)
 		if err != nil {
-			printFail("%s: %v", key, err)
-			failed = append(failed, failedItem{name: key, reason: err.Error()})
+			ui.Fail("%s: %v", key, err)
+			failed = append(failed, ui.Failure{Name: key, Reason: err.Error()})
 			continue
 		}
 		if godl.Compare(target.Version, prev.Version) > 0 || reinstall {
@@ -182,7 +183,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 	}
 	if len(changes) == 0 {
 		if len(failed) == 0 {
-			print(msgAllUpToDate)
+			ui.Out(msgAllUpToDate)
 		}
 		return closing(failed)
 	}
@@ -191,11 +192,11 @@ func runSync(cmd *cobra.Command, args []string) error {
 		rows = append(rows, []string{c.key, c.prev.Version, godl.Display(c.target.Version), c.prev.Pin, m.Sources[pkgGo]})
 	}
 	colors := []func(string) string{nil, colorfn("old"), colorfn("new"), nil, nil}
-	if gate([]string{"name", "version", "update", "pin", "uri"}, rows, colors, fmt.Sprintf("update %d toolchain(s)", len(changes))) {
+	if ui.Gate([]string{"name", "version", "update", "pin", "uri"}, rows, colors, fmt.Sprintf("update %d toolchain(s)", len(changes))) {
 		done, bad := applyAll(ctx, m, changes)
 		failed = append(failed, bad...)
 		if done > 0 {
-			printPass("updated %d toolchain(s)", done)
+			ui.Pass("updated %d toolchain(s)", done)
 		}
 	}
 	return closing(failed)
@@ -203,22 +204,22 @@ func runSync(cmd *cobra.Command, args []string) error {
 
 // applyAll makes each change in turn, after making sure mallet is there to
 // stamp with. One that fails is said and does not stop the rest.
-func applyAll(ctx context.Context, m *config.Manifest, changes []change) (done int, failed []failedItem) {
+func applyAll(ctx context.Context, m *config.Manifest, changes []change) (done int, failed []ui.Failure) {
 	l, err := store.Layout()
 	if err == nil {
 		err = syncWedge(ctx, l)
 	}
 	if err != nil {
-		printFail("wedge: %v", err)
+		ui.Fail("wedge: %v", err)
 		for _, c := range changes {
-			failed = append(failed, failedItem{name: c.key, reason: fmt.Sprintf("wedge: %v", err)})
+			failed = append(failed, ui.Failure{Name: c.key, Reason: fmt.Sprintf("wedge: %v", err)})
 		}
 		return 0, failed
 	}
 	for _, c := range changes {
 		if err := apply(ctx, m, l, c); err != nil {
-			printFail("%s: %v", c.key, err)
-			failed = append(failed, failedItem{name: c.key, reason: err.Error()})
+			ui.Fail("%s: %v", c.key, err)
+			failed = append(failed, ui.Failure{Name: c.key, Reason: err.Error()})
 			continue
 		}
 		done++
@@ -247,7 +248,7 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 	archive := filepath.Join(downloads, file.Filename)
 	// an archive already in the cache is not fetched again, and says nothing
 	if !cached(archive, file.SHA256) {
-		print("%s: asset fetching [%s]...", c.key, file.Filename)
+		ui.Out("%s: asset fetching [%s]...", c.key, file.Filename)
 		if err := fetch.Download(ctx, file.URL(), archive, file.SHA256); err != nil {
 			return err
 		}
@@ -261,7 +262,7 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 	jrn := &journal.Journal{}
 	rollback := func(err error) error {
 		for _, undo := range jrn.Rollback() {
-			printWarn("%s: could not roll back: %v", c.key, undo)
+			ui.Warn("%s: could not roll back: %v", c.key, undo)
 		}
 		return err
 	}
@@ -289,7 +290,7 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 		// one go at a time, so its commands keep their own names whatever
 		// channel it follows
 		name := filepath.Base(binKey)
-		print("%s: bin found [%s]", c.key, binKey)
+		ui.Out("%s: bin found [%s]", c.key, binKey)
 		jrn.Did("shim "+name, journal.ShimUndo(s, name))
 		if err := s.Create(name, filepath.Join(vfile, filepath.FromSlash(binKey)), force); err != nil {
 			return rollback(fmt.Errorf("%s: could not create shim: %w", name, err))
@@ -312,12 +313,12 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 	for name := range c.prev.Bin {
 		if _, ok := bins[name]; !ok {
 			if err := s.Remove(name); err != nil {
-				printWarn("%s: could not remove stale shim %s: %v", c.key, name, err)
+				ui.Warn("%s: could not remove stale shim %s: %v", c.key, name, err)
 			}
 		}
 	}
 	for _, st := range tidy.PruneInstall(l.ExtractPath(c.key)) {
-		printWarn("%s: could not remove %s, left for tidy: %v", c.key, st.Path, st.Err)
+		ui.Warn("%s: could not remove %s, left for tidy: %v", c.key, st.Path, st.Err)
 	}
 	return nil
 }
@@ -354,5 +355,5 @@ func warnPath() {
 	}) {
 		return
 	}
-	printWarn("%s is not on PATH", binDir)
+	ui.Warn("%s is not on PATH", binDir)
 }

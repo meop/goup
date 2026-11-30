@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/meop/golie/layout"
+	"github.com/meop/golie/ui"
 	"github.com/meop/golie/vendored"
 	"github.com/meop/golie/wedge"
 
@@ -43,9 +44,9 @@ func runPull(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fail("%s: %v", vendored.Label("wedge"), err)
 	}
-	printPass("%s", vendored.Said(vendored.Label("wedge"), from, to))
+	ui.Pass("%s", vendored.Said(vendored.Label("wedge"), from, to))
 	if from != "" && from != to {
-		print("%s: shims keep the wedge that stamped them until [goup sync --reinstall]", vendored.Label("wedge"))
+		ui.Out("%s: shims keep the wedge that stamped them until [goup sync --reinstall]", vendored.Label("wedge"))
 	}
 	return nil
 }
@@ -74,5 +75,5 @@ func wedgeRelease(l layout.Layout) (string, vendored.Release, error) {
 // fetchingWedge says wedge's archive is being fetched, as any other download
 // is said
 func fetchingWedge(archive string) {
-	print("%s: asset fetching [%s]...", vendored.Label("wedge"), archive)
+	ui.Out("%s: asset fetching [%s]...", vendored.Label("wedge"), archive)
 }

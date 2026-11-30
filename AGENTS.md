@@ -59,8 +59,8 @@ on its own runner → a GPG-signed tag `v<VERSION>` and `goreleaser release`. It
 - `internal/cli/` — subcommands. `sync.go` holds `add` and `sync` and the one mutating flow they share (`apply`);
   `find.go` lists go.dev's releases; `list.go` holds `list` and `outdated`; `remove.go` holds `remove` and `dropAll`,
   which `add` uses to drop the channel it replaces; `tidy.go` is gitbin's over `~/.goup`; `state.go` holds what an
-  argument is, and what the commands ask of the disk; `table.go` holds the messages, the gate and the closing failure
-  table; `upgrade.go` is goup upgrading itself
+  argument is, and what the commands ask of the disk; `messages.go` holds the messages, the name flags and the closing
+  that ends a command on its failures; `upgrade.go` is goup upgrading itself
 - `internal/config/` — goup's names for golie's manifest, the one package (`go`) and its source (`go.dev/dl`), and
   goup's lock over `~/.goup`
 - `internal/godl/` — go.dev's release list: fetch, resolve a pin to a release, order releases, pick the ones a term
@@ -213,9 +213,10 @@ A blank line means the run has moved to the next step of its flow. Nothing else 
 
 The rule is the same, word for word, in golie, gitbin, goup, shire, wut and wut-config.
 
-Here: everything prints through golie's `ui`, and `sep()` is its `Break`. The steps are gitbin's: what was asked for,
-the gate, the work and the `✓` line that closes it, and what failed. `promptConfirm` asks for the confirm's blank under
-`--yes`.
+Here: everything prints through golie's `ui`, with no wrapper of goup's between: the root command hands `ui` what
+`--yes`, `--dry-run`, `--verbose` and the name flags set. The steps are gitbin's: what was asked for, the gate
+(`ui.Gate`), the work and the `✓` line that closes it, and what failed (`ui.Failures`, by name: no goup command takes
+names to keep in order but `add`'s one channel).
 
 ## Testing on a real host
 

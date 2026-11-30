@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/meop/golie/manifest"
+	"github.com/meop/golie/ui"
 
 	"github.com/meop/goup/internal/config"
 	"github.com/meop/goup/internal/godl"
@@ -23,11 +24,12 @@ func newListCmd() *cobra.Command {
 				return fail("could not load manifest: %v", err)
 			}
 			if len(m.Extracts) == 0 {
-				print(msgNoneInstalled)
+				ui.Out(msgNoneInstalled)
 				return nil
 			}
 			keys := m.Keys()
-			if printNameList(keys) {
+			if ui.NamesOnly() {
+				ui.Names(keys)
 				return nil
 			}
 			var rows [][]string
@@ -36,7 +38,7 @@ func newListCmd() *cobra.Command {
 				rows = entryRows(rows, []string{key, e.Version, e.Pin, m.Sources[pkgGo]}, e)
 			}
 			colors := []func(string) string{nil, colorfn("info"), nil, nil, nil, nil}
-			printTable([]string{"name", "version", "pin", "uri", "type", "target"}, rows, colors)
+			ui.Table([]string{"name", "version", "pin", "uri", "type", "target"}, rows, colors)
 			return nil
 		},
 	}
@@ -56,7 +58,7 @@ func newOutdatedCmd() *cobra.Command {
 				return fail("could not load manifest: %v", err)
 			}
 			if len(m.Extracts) == 0 {
-				print(msgNoneInstalled)
+				ui.Out(msgNoneInstalled)
 				return nil
 			}
 			matched := m.Keys()
@@ -73,7 +75,7 @@ func newOutdatedCmd() *cobra.Command {
 				_, pin, _ := manifest.ParseKey(key)
 				target, err := r.resolve(context.Background(), pin)
 				if err != nil {
-					printFail("%s: %v", key, err)
+					ui.Fail("%s: %v", key, err)
 					hadErrors = true
 					continue
 				}
@@ -83,14 +85,15 @@ func newOutdatedCmd() *cobra.Command {
 				}
 			}
 			switch {
-			case printNameList(keys):
+			case ui.NamesOnly():
+				ui.Names(keys)
 			case len(rows) == 0:
 				if !hadErrors {
-					print(msgAllUpToDate)
+					ui.Out(msgAllUpToDate)
 				}
 			default:
 				colors := []func(string) string{nil, colorfn("old"), colorfn("new"), nil, nil, nil, nil}
-				printTable([]string{"name", "version", "update", "pin", "uri", "type", "target"}, rows, colors)
+				ui.Table([]string{"name", "version", "update", "pin", "uri", "type", "target"}, rows, colors)
 			}
 			if hadErrors {
 				return errSilent

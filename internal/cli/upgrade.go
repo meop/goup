@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/meop/golie/sig"
+	"github.com/meop/golie/ui"
 	"github.com/meop/golie/upgrade"
 
 	"github.com/meop/goup/internal/store"
@@ -52,8 +53,8 @@ func newUpgradeCmd() *cobra.Command {
 func runUpgrade(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 	failed := func(err error) error {
-		printFail("goup: %v", err)
-		printFailedTable("component", []failedItem{{name: "goup", reason: err.Error()}})
+		ui.Fail("goup: %v", err)
+		ui.Failures("component", []ui.Failure{{Name: "goup", Reason: err.Error()}}, nil, nil)
 		return errSilent
 	}
 
@@ -76,10 +77,10 @@ func runUpgrade(cmd *cobra.Command, args []string) error {
 	}
 	latest := strings.TrimPrefix(tag, "v")
 	if latest == strings.TrimPrefix(version, "v") {
-		print(msgGoupUpToDate)
+		ui.Out(msgGoupUpToDate)
 		return nil
 	}
-	if !gate(
+	if !ui.Gate(
 		[]string{"name", "version", "update"},
 		[][]string{{"goup", version, latest}},
 		[]func(string) string{nil, colorfn("old"), colorfn("new")},
@@ -87,9 +88,9 @@ func runUpgrade(cmd *cobra.Command, args []string) error {
 	) {
 		return nil
 	}
-	if err := self.Install(ctx, tag, func(asset string) { print("goup: asset fetching [%s]...", asset) }); err != nil {
+	if err := self.Install(ctx, tag, func(asset string) { ui.Out("goup: asset fetching [%s]...", asset) }); err != nil {
 		return failed(err)
 	}
-	printPass("upgraded goup to %s", latest)
+	ui.Pass("upgraded goup to %s", latest)
 	return nil
 }
