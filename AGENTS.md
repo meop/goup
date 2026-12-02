@@ -49,7 +49,7 @@ GOOS=windows GOARCH=amd64 go build -o goup-windows-amd64.exe ./cmd/goup
 ## Publishing
 
 To cut a release: bump the version in `VERSION` and push to `main`. The CI pipeline (`.github/workflows/pipeline.yaml`)
-is gitbin's: version check → validate (fmt + lint) and the tests on every platform and architecture it ships for, each
+is gitbin's: version check → validate (fmt) and the lint and tests on every platform and architecture it ships for, each
 on its own runner → a GPG-signed tag `v<VERSION>` and `goreleaser release`. It requires the `GPG_PRIVATE_KEY` and
 `GPG_PASSPHRASE` repository secrets. Never create the tag by hand.
 
