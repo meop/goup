@@ -8,8 +8,6 @@ reasoning behind anything here that looks unexplained. The verbs are gitbin's, a
 
 ## After every code change
 
-Run all five — do not skip any:
-
 ```sh
 go build -o goup ./cmd/goup
 go test ./...
@@ -18,23 +16,11 @@ dprint fmt
 golangci-lint run ./...
 ```
 
-`dprint fmt` formats the markdown, with the settings in `dprint.json`; CI runs `dprint check`.
-
 Tests that access goup state must set `GOUP_TEST_HOME` to a fresh temporary directory (`withHome(t)` in
 `internal/config`). The store package deliberately refuses to resolve the real user home from a Go test binary when it
 is absent. Never weaken or bypass this guard: `add`, `sync`, `remove` and `tidy` delete toolchains.
 
 `GOUP_TEST_HOME` also redirects the real binary, which is how to try a change by hand without touching `~/.goup`.
-
-## Comments
-
-No comment explains why code does what it does where a unit test can show it: the test is the explanation, and it fails
-when the reasoning stops holding. A comment is only for what no test can show.
-
-## Keeping this file current
-
-Update this file when a package is added, removed or renamed, when the manifest or disk layout changes, or when a flow
-changes. Update `README.md` when user-visible behavior changes.
 
 ## Cross-compile
 
@@ -59,8 +45,7 @@ latest label. Linux releases remain fully static with `CGO_ENABLED=0`.
 
 To cut a release: bump the version in `VERSION` and push to `main`. The CI pipeline (`.github/workflows/pipeline.yaml`)
 is gitbin's: version check → validate (fmt) and the lint and tests on every platform and architecture it ships for, each
-on its own runner → a GPG-signed tag `v<VERSION>` and `goreleaser release`. It requires the `GPG_PRIVATE_KEY` and
-`GPG_PASSPHRASE` repository secrets. Never create the tag by hand.
+on its own runner → a GPG-signed tag `v<VERSION>` and `goreleaser release`.
 
 ## Project structure
 
@@ -210,34 +195,15 @@ part of `upgrade`.
 
 ## Line spacing
 
-A blank line means the run has moved to the next step of its flow. Nothing else gets one.
-
-- Exactly one blank line before every prompt: never none, never two.
-- A prompt, the answer typed to it, and the output that answer lets through are one step: the output starts on the line
-  right below the answer.
-- Lines of one kind in a row (downloads, bins found, pull lines, a script's output) run tight: no blank between them,
-  none after them.
-- A step never ends itself with a blank line; the step after it asks for one.
-- `-y` answers a prompt without showing it; the prompt's blank line still comes, where the prompt would have been.
-
-The rule is the same, word for word, in golie, gitbin, goup, shire, wut and wut-config.
-
-Here: everything prints through golie's `ui`, with no wrapper of goup's between: the root command hands `ui` what
-`--yes`, `--dry-run`, `--verbose` and the name flags set. The steps are gitbin's: what was asked for, the gate
-(`ui.Gate`), the work and the `✓` line that closes it, and what failed (`ui.Failures`, by name: no goup command takes
-names to keep in order but `add`'s one channel).
+Everything prints through golie's `ui`, with no wrapper of goup's between: the root command hands `ui` what `--yes`,
+`--dry-run`, `--verbose` and the name flags set. The steps are gitbin's: what was asked for, the gate (`ui.Gate`), the
+work and the `✓` line that closes it, and what failed (`ui.Failures`, by name: no goup command takes names to keep in
+order but `add`'s one channel).
 
 ## Testing on a real host
 
-CI runs the tests on Linux and Windows on x86_64 and arm64, and macOS on arm64. To run them on a machine of your own
-over ssh:
-
-- Windows: build the test binary anywhere (`GOOS=windows go test -c -o <pkg>.test.exe ./<pkg>/`), copy it over and run
-  it there. In PowerShell, quote a test flag whole (`'-test.v=true'`): PowerShell splits a bare `-test.v` at its dot.
-- macOS and Windows fold the case of file names: a test that makes two names differing only by case (or a link from one
-  to the other) cannot run there, so test the behavior the folding causes instead.
-- In a Windows ssh login, OpenSSH's own tools (`ssh`, `ssh-keygen`) can lose their output: run what uses them from the
-  desktop session.
+CI runs the tests on Linux and Windows on x86_64 and arm64, and macOS on arm64; the dev skill covers running them on
+another os.
 
 ## Conventions
 
