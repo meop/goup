@@ -39,12 +39,17 @@ changes. Update `README.md` when user-visible behavior changes.
 ## Cross-compile
 
 ```sh
+export CGO_ENABLED=0
+
 GOOS=darwin  GOARCH=arm64 go build -o goup-darwin-arm64      ./cmd/goup
 GOOS=linux   GOARCH=arm64 go build -o goup-linux-arm64       ./cmd/goup
 GOOS=linux   GOARCH=amd64 go build -o goup-linux-amd64       ./cmd/goup
 GOOS=windows GOARCH=arm64 go build -o goup-windows-arm64.exe ./cmd/goup
 GOOS=windows GOARCH=amd64 go build -o goup-windows-amd64.exe ./cmd/goup
 ```
+
+CI and GoReleaser explicitly set `CGO_ENABLED=0` for every target. Linux release binaries are fully static on both
+architectures, with no libc dependency. Keep tests and release builds using the same cgo setting.
 
 ## Publishing
 

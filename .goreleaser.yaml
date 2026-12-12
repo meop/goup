@@ -8,6 +8,8 @@ builds:
   - id: goup
     main: ./cmd/goup
     binary: goup
+    env:
+      - CGO_ENABLED=0
     ldflags:
       - -X main.version={{.Version}}
     goos:
