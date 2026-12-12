@@ -16,8 +16,8 @@ import (
 	"github.com/meop/golie/wedge"
 )
 
-// wedgeReleases serves wedge's release page with latest as its newest,
-// unsigned: the signature check is golie's, and tested there
+// wedgeReleases serves wedge's release page unsigned: the signature check is
+// golie's, and tested there.
 func wedgeReleases(t *testing.T, latest *string) {
 	t.Helper()
 	r, err := wedge.Here()
@@ -68,8 +68,6 @@ func wedgeReleases(t *testing.T, latest *string) {
 	t.Cleanup(func() { wedge.ReleasesURL, wedge.Key = origURL, origKey; srv.Close() })
 }
 
-// pull installs wedge where there is none, says when it is the latest,
-// and says what it moved from and to, and that shims keep their wedge
 func TestRefreshSaysWhatItDid(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	latest := "1.0.0"

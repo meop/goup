@@ -18,8 +18,6 @@ import (
 	"github.com/meop/goup/internal/godl"
 )
 
-// a pin is gitbin's with the package left off, and the key list prints is
-// taken too
 func TestParsePin(t *testing.T) {
 	for arg, want := range map[string]string{
 		"latest": "", "LATEST": "", "go": "", "go@latest": "",
@@ -39,8 +37,7 @@ func TestParsePin(t *testing.T) {
 	}
 }
 
-// capture points a command's output at a buffer and returns what it wrote
-// since the last call.
+// capture returns what commands wrote since the last call.
 func capture(t *testing.T) func() string {
 	t.Helper()
 	var buf bytes.Buffer
@@ -91,9 +88,6 @@ func save(t *testing.T, extracts map[string]config.Entry) *config.Manifest {
 	return m
 }
 
-// names mode is for a script: it prints the keys, which every other command
-// takes, and with nothing installed it prints nothing at all rather than a
-// sentence the script would have to know
 func TestListNamesMode(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	output := capture(t)
@@ -125,7 +119,6 @@ func TestListNamesMode(t *testing.T) {
 			t.Errorf("names mode printed %q", got)
 		}
 	}
-	// a row per shim, under the channel, the release and the pin level
 	want := "name    version pin   uri       type target\n----    ------- ---   ---       ---- ------\n" +
 		"go@1.26 1.26.9  minor go.dev/dl bin  go\ngo@1.26 1.26.9  minor go.dev/dl bin  gofmt\n"
 	if got := run(ui.NamesOff); got != want {
@@ -133,8 +126,6 @@ func TestListNamesMode(t *testing.T) {
 	}
 }
 
-// a bare install follows go's newest release, a pin is recorded at gitbin's
-// level for it, and installing another channel says which one it replaces
 func TestInstallGate(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	goDev(t, nil, "go1.28rc1", "go1.27.2", "go1.27.1", "go1.26.9", "go1.25.3")
@@ -176,8 +167,6 @@ func TestInstallGate(t *testing.T) {
 	if got := run("latest"); got != "go: already installed → 1.27.1\n" {
 		t.Errorf("install of what is installed printed %q", got)
 	}
-	// --force is not --reinstall: it is about files in the way of a shim, and
-	// what is installed stays installed
 	force = true
 	if got := run(); got != "go: already installed → 1.27.1\n" {
 		t.Errorf("install --force of what is installed printed %q", got)
@@ -221,7 +210,6 @@ func TestUpdateGate(t *testing.T) {
 	if got := run(); got != msgAllUpToDate+"\n" {
 		t.Errorf("update of a current go printed %q", got)
 	}
-	// --reinstall moves what is current too, and --force alone does not
 	force = true
 	if got := run(); got != msgAllUpToDate+"\n" {
 		t.Errorf("update --force of a current go printed %q", got)
@@ -235,8 +223,6 @@ func TestUpdateGate(t *testing.T) {
 	}
 }
 
-// find lists what install can install here: the newest release of each line, or
-// every release a term starts, beside the toolchains already on them
 func TestFind(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	goDev(t, []string{"go1.4.3"}, "go1.28rc1", "go1.27.2", "go1.27.1", "go1.26.9", "go1.4.3")
@@ -250,8 +236,6 @@ func TestFind(t *testing.T) {
 		return output()
 	}
 
-	// a candidate is no line's newest release, and a release with no archive
-	// for this machine is not one install can put here
 	if got := run(); got != "version\n-------\n1.27.2\n1.26.9\n" {
 		t.Errorf("find printed %q", got)
 	}
@@ -281,7 +265,6 @@ func TestFind(t *testing.T) {
 	}
 }
 
-// tidy is gitbin's over ~/.goup: with everything accounted for it says so
 func TestTidyNothing(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	output := capture(t)
@@ -294,8 +277,6 @@ func TestTidyNothing(t *testing.T) {
 	}
 }
 
-// a closing table is what failed, by name, and the run ends silent: what it
-// had to say is said
 func TestClosing(t *testing.T) {
 	output := capture(t)
 	if err := closing(nil); err != nil || output() != "" {

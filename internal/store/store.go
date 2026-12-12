@@ -1,5 +1,4 @@
-// Package store names ~/.goup. The layout inside it is golie's, the same one
-// gitbin keeps in ~/.gitbin.
+// Package store names ~/.goup.
 package store
 
 import (
@@ -11,8 +10,7 @@ import (
 
 const testHomeEnv = "GOUP_TEST_HOME"
 
-// UserHomeDir returns the user's real home in production and an explicitly
-// isolated home in tests; see golie's home package for the guard.
+// UserHomeDir returns the user's real home, or an isolated one in tests.
 func UserHomeDir() (string, error) { return home.Dir(testHomeEnv) }
 
 // Layout is ~/.goup: bin, vendor, extract and download, with the manifest and

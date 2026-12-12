@@ -55,11 +55,10 @@ func runUninstall(cmd *cobra.Command, args []string) error {
 	return closing(failed)
 }
 
-// dropAll deletes each toolchain's shims, then its extract dir, and only then
-// forgets it. Nothing here can be rolled back, so that order is the safety: a
-// shim that will not delete leaves the manifest describing a toolchain that
-// is still fully there, for the retry to finish. A shim named in keep belongs
-// to the toolchain that replaced these, and stays.
+// dropAll deletes shims, then the extract dir, and only then the entry: nothing
+// can be rolled back, so a shim that will not delete leaves an entry for a
+// toolchain still whole, for a retry. A shim in keep belongs to the toolchain
+// that replaced these.
 func dropAll(m *config.Manifest, keys []string, keep map[string]string) []ui.Failure {
 	var failed []ui.Failure
 	l, err := store.Layout()

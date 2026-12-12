@@ -37,7 +37,6 @@ func TestResolve(t *testing.T) {
 		{"1.27.2", "go1.27.2"},
 		{"go1.27.2", "go1.27.2"},
 		{"1.20", "go1.20"},
-		// a release candidate is never what a line resolves to, only what is named
 		{"1.28rc1", "go1.28rc1"},
 	} {
 		got, err := Resolve(releases, tc.pin)
@@ -110,7 +109,6 @@ func TestStartsWith(t *testing.T) {
 	}
 }
 
-// the newest stable release of each line, whatever order they came in
 func TestLines(t *testing.T) {
 	want := []string{"go1.27.10", "go1.26.10", "go1.20"}
 	if got := versions(Lines(releases)); !slices.Equal(got, want) {
@@ -125,7 +123,6 @@ func TestFound(t *testing.T) {
 		want []string
 	}{
 		{"latest", []string{"go1.27.10"}},
-		// a release sits above its own candidates, and they above its betas
 		{"1.27", []string{"go1.27.10", "go1.27.9", "go1.27.2", "go1.27rc2", "go1.27rc1", "go1.27beta1"}},
 		{"1.27.1", nil},
 		{"1.27.10", []string{"go1.27.10"}},

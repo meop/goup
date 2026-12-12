@@ -1,6 +1,4 @@
-// Package godl reads go's own release list from go.dev. It is the one source
-// goup asks what releases exist, which is newest, and what each archive's
-// checksum is — no GitHub, no git, and no go installed yet.
+// Package godl reads go's own release list from go.dev.
 package godl
 
 import (
@@ -43,10 +41,8 @@ func (f File) URL() string { return BaseURL + f.Filename }
 
 var client = &http.Client{Timeout: 60 * time.Second}
 
-// List fetches the release list. Without all it is the short list go.dev
-// leads with — the stable releases still supported, newest first — which is
-// all that following latest needs; with all it is every release ever made,
-// for resolving a pin to an older line.
+// List fetches the release list: without all, the supported stable releases,
+// newest first; with all, every release ever made.
 func List(ctx context.Context, all bool) ([]Release, error) {
 	url := BaseURL + "?mode=json"
 	if all {
@@ -71,10 +67,9 @@ func List(ctx context.Context, all bool) ([]Release, error) {
 	return releases, nil
 }
 
-// Resolve picks the release a pin names out of releases: the newest stable
-// one for "latest", the newest stable one of a line for a minor pin ("1.26"),
-// and exactly the named one for a full version ("1.26.4"), which may be a
-// release candidate since naming it is asking for it.
+// Resolve picks the release a pin names: the newest stable one for "latest" or a
+// line ("1.26"), and exactly the named one for a full version, which may be a
+// candidate.
 func Resolve(releases []Release, pin string) (Release, error) {
 	if pin == "" || pin == config.PinLatest {
 		return newest(releases, func(r Release) bool { return r.Stable })
@@ -206,8 +201,7 @@ func Lines(releases []Release) []Release {
 }
 
 // Found is every release a term names, newest first: the one "latest"
-// resolves to, or all that the term starts (StartsWith), candidates and betas
-// among them, since naming one is how it is added.
+// resolves to, or all that the term starts, candidates and betas among them.
 func Found(releases []Release, term string) []Release {
 	if term == config.PinLatest {
 		r, err := Resolve(releases, term)

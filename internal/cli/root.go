@@ -10,8 +10,6 @@ import (
 	"github.com/meop/goup/internal/config"
 )
 
-// pkgGo is the one package goup manages: the name gitbin would be given, and
-// the one every goup command leaves off.
 const pkgGo = config.Package
 
 var (
@@ -33,9 +31,8 @@ var roleColors = map[string]color.Attribute{
 	"warn": color.FgYellow,
 }
 
-// colorfn returns a sprint function for the named role, or nil when there is
-// none. fatih/color itself stays plain when NO_COLOR is set or the output is
-// not a terminal.
+// colorfn returns nil for a role with no color. fatih/color itself stays plain
+// for NO_COLOR or a non-terminal.
 func colorfn(role string) func(string) string {
 	attr, ok := roleColors[role]
 	if !ok {
@@ -45,7 +42,6 @@ func colorfn(role string) func(string) string {
 	return func(s string) string { return fn(s) }
 }
 
-// applyFlags hands ui the run-wide state the flags set.
 func applyFlags() {
 	ui.SetNonInteractive(nonInteractive)
 	ui.SetVerbose(verbose)

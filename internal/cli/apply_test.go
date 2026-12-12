@@ -19,8 +19,8 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// release is a go release whose archive is already in the download cache: a go
-// tree that says its version and ships no commands, so nothing is stamped
+// release is a go release already in the download cache, whose tree ships no
+// commands
 func release(t *testing.T, l layout.Layout, version string) godl.Release {
 	t.Helper()
 	downloads, err := l.DownloadDir(config.Source, version)
@@ -105,8 +105,6 @@ func TestApplyPointsTheVersionFileAtEachReleaseAndLeavesNoOldOne(t *testing.T) {
 	}
 }
 
-// installing another channel keeps only the new one: the old one's tree and
-// entry go once the new one is in
 func TestInstallAnotherChannelDropsTheOld(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	l, err := store.Layout()

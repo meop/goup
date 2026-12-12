@@ -19,11 +19,8 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// parsePin turns an argument into what a toolchain is pinned to: nothing for
-// the one that follows go's newest release, a line ("1.26") or one release
-// ("1.26.4"). goup's one package is go, so the argument is gitbin's with the
-// name left off — "1.26" for gitbin's "go@1.26", "latest" for a bare "go" — and
-// the key itself is taken too, since it is what list prints.
+// parsePin returns what an argument pins to: nothing for latest, a line
+// ("1.26") or one release ("1.26.4").
 func parsePin(arg string) (string, error) {
 	typed := strings.ToLower(strings.TrimSpace(arg))
 	pin := strings.TrimPrefix(strings.TrimPrefix(typed, pkgGo), "@")
@@ -39,8 +36,7 @@ func parsePin(arg string) (string, error) {
 // keyOf is the manifest key of the toolchain pinned to pin: "go", "go@1.26".
 func keyOf(pin string) string { return manifest.Key(pkgGo, pin) }
 
-// stamper is where goup's shims go and what they may point at: a shim that
-// runs something under the extract dir is one goup stamped.
+// stamper takes a shim that runs something under the extract dir as goup's.
 func stamper() (shim.Stamper, error) {
 	l, err := store.Layout()
 	if err != nil {
@@ -57,14 +53,13 @@ func stamper() (shim.Stamper, error) {
 	return shim.Stamper{Tool: "goup", BinDir: binDir, MalletDir: malletDir, Owned: l.ExtractsDir()}, nil
 }
 
-// isShim is tidy's question of a file in the bin dir.
 func isShim(path string) bool {
 	s, err := stamper()
 	return err == nil && s.IsShim(path)
 }
 
-// treeBins lists the commands a go tree ships, as bin keys: their paths
-// inside the tree, named as the host names them ("bin/go", "bin/go.exe").
+// treeBins lists the commands a go tree ships as bin keys ("bin/go",
+// "bin/go.exe").
 func treeBins(tree string) ([]string, error) {
 	entries, err := os.ReadDir(filepath.Join(tree, "bin"))
 	if err != nil {
@@ -80,8 +75,7 @@ func treeBins(tree string) ([]string, error) {
 	return keys, nil
 }
 
-// cached reports whether path is already the file sha256 names, so a release
-// another pin downloaded is not downloaded again and a damaged copy is.
+// cached reports whether path is already the file sha256 names.
 func cached(path, sha string) bool {
 	f, err := os.Open(path)
 	if err != nil {
@@ -95,8 +89,7 @@ func cached(path, sha string) bool {
 	return strings.EqualFold(hex.EncodeToString(h.Sum(nil)), sha)
 }
 
-// entryRows is one row per shim of an install, behind the leading columns
-// prefix gives: gitbin's list rows, where the type is always bin.
+// entryRows appends a row per shim of e, after prefix.
 func entryRows(rows [][]string, prefix []string, e config.Entry) [][]string {
 	names := make([]string, 0, len(e.Bin))
 	for name := range e.Bin {
@@ -109,8 +102,7 @@ func entryRows(rows [][]string, prefix []string, e config.Entry) [][]string {
 	return rows
 }
 
-// resolver asks go.dev which release a pin names, fetching each of the two
-// release lists at most once however many pins a command resolves.
+// resolver fetches each of go.dev's two release lists at most once.
 type resolver struct {
 	short, all []godl.Release
 }

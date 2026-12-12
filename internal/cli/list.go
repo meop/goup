@@ -68,7 +68,6 @@ func newOutdatedCmd() *cobra.Command {
 			hadErrors := false
 			for _, key := range matched {
 				e := m.Extracts[key]
-				// held to one release, so there is nowhere newer for it to go
 				if e.Pin == manifest.PinFixed {
 					continue
 				}

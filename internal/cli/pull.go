@@ -24,8 +24,6 @@ func newPullCmd() *cobra.Command {
 	}
 }
 
-// runPull is the one command that moves the vendored wedge: every other
-// uses what is there, and fetches one only where there is none.
 func runPull(cmd *cobra.Command, args []string) error {
 	unlock, err := config.AcquireLock()
 	if err != nil {
@@ -51,9 +49,8 @@ func runPull(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-// syncWedge makes sure goup has its vendored mallet and shim templates: what
-// is there is used, with no network, and only where there are none is
-// wedge's latest fetched. `pull` is what moves it to a newer release.
+// syncWedge fetches wedge's latest only when none is vendored, so it needs no
+// network otherwise.
 func syncWedge(ctx context.Context, l layout.Layout) error {
 	dir, r, err := wedgeRelease(l)
 	if err != nil {
@@ -72,8 +69,6 @@ func wedgeRelease(l layout.Layout) (string, vendored.Release, error) {
 	return dir, r, err
 }
 
-// fetchingWedge says wedge's archive is being fetched, as any other download
-// is said
 func fetchingWedge(archive string) {
 	ui.Out("%s: asset fetching [%s]...", vendored.Label("wedge"), archive)
 }

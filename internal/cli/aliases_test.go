@@ -5,7 +5,6 @@ import (
 	"testing"
 )
 
-// each verb answers to its short names
 func TestCommandAliases(t *testing.T) {
 	want := map[string][]string{
 		"add":      {"a", "ad", "in", "install"},

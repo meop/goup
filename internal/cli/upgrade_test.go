@@ -30,8 +30,7 @@ func runAs(t *testing.T, path string) {
 	t.Cleanup(func() { self.Path = orig })
 }
 
-// installedPath is where the install script leaves goup in the test home, the
-// one copy upgrade replaces.
+// installedPath is where the install script leaves goup in the test home.
 func installedPath(t *testing.T) string {
 	t.Helper()
 	l, err := store.Layout()
@@ -55,7 +54,6 @@ func serveReleases(t *testing.T, handler http.HandlerFunc) {
 	t.Cleanup(func() { self.ReleasesURL = orig })
 }
 
-// the goup its installer placed is asked of the release page as before
 func TestUpgradeOfTheInstalledGoup(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	runAs(t, installedPath(t))
@@ -72,11 +70,6 @@ func TestUpgradeOfTheInstalledGoup(t *testing.T) {
 	}
 }
 
-// a goup that runs from anywhere but ~/.goup/bin was put there by something
-// else — gitbin, go install, a build — and replacing it in place would leave
-// that describing a binary it did not install. It is refused in one line,
-// before the release page is asked anything, and whether or not the install
-// script's own copy is also on the machine
 func TestUpgradeRefusesAGoupItsInstallerDidNotPlace(t *testing.T) {
 	for name, alsoInstalled := range map[string]bool{"alone": false, "beside an installed copy": true} {
 		t.Run(name, func(t *testing.T) {

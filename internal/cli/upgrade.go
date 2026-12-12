@@ -15,15 +15,11 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// self is goup as its own release page publishes it. Everything upgrade asks
-// of GitHub is a plain page or release download, and the release's SHA256SUMS
-// is checked against its signature by the meop release key; see golie's
-// upgrade package.
+// self's SHA256SUMS is checked against its signature by the meop release key.
 var self = upgrade.Self{Name: "goup", ReleasesURL: "https://github.com/meop/goup/releases/", Key: sig.ReleaseKey}
 
-// installedSelf is self held to the one place goup upgrades itself from:
-// ~/.goup/bin, where its installer puts it. A goup that runs from anywhere
-// else — gitbin's, go install's, a build — is upgraded by what put it there.
+// installedSelf refuses a goup outside ~/.goup/bin: replacing it would leave
+// whatever put it there describing a binary it did not install.
 func installedSelf() (upgrade.Self, error) {
 	l, err := store.Layout()
 	if err != nil {
@@ -48,8 +44,6 @@ func newUpgradeCmd() *cobra.Command {
 	}
 }
 
-// runUpgrade upgrades goup and nothing else: go itself is update's,
-// and the vendored wedge is pull's.
 func runUpgrade(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 	failed := func(err error) error {
@@ -58,8 +52,7 @@ func runUpgrade(cmd *cobra.Command, args []string) error {
 		return errSilent
 	}
 
-	// asked first, and of nothing but the disk: a goup that will not be
-	// replaced has no use for which release is newest
+	// before the network: a goup that will not be replaced need not ask
 	self, err := installedSelf()
 	if err != nil {
 		return failed(err)

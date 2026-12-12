@@ -22,11 +22,8 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// reinstall and force are the two flags install and update share, and they are
-// separate because they are different things to ask for: --reinstall redoes
-// goup's own work and touches nothing that is not goup's, while --force is the
-// only way a shim replaces a file goup did not stamp. Neither implies the
-// other.
+// --reinstall redoes goup's own work and touches nothing else; --force is the
+// only way a shim replaces a file goup did not stamp.
 var reinstall, force bool
 
 func addInstallFlags(cmd *cobra.Command, reinstallUsage string) {
@@ -34,9 +31,7 @@ func addInstallFlags(cmd *cobra.Command, reinstallUsage string) {
 	cmd.Flags().BoolVarP(&force, "force", "f", false, "Replace a file in the bin directory that is not a goup shim")
 }
 
-// change is one toolchain a command is about to move: its manifest key, what
-// it is pinned to, what the manifest says of it now (the zero value when it
-// is being added), and the release it is going to.
+// change is one toolchain to move; prev is zero when it is being added.
 type change struct {
 	key    string
 	pin    string
@@ -77,10 +72,8 @@ func newSyncCmd() *cobra.Command {
 	return cmd
 }
 
-// runAdd puts go on the channel asked for, latest when none is. The
-// channel is the manifest key gitbin would use ("go", "go@1.26"), and only one
-// is kept: once the new one is in, any other is dropped, its shims among
-// them unless the new one stamped the same names.
+// runAdd keeps one channel: once the new one is in, any other is dropped, with
+// its shims unless the new one stamped the same names.
 func runAdd(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 	unlock, err := config.AcquireLock()
@@ -134,9 +127,8 @@ func runAdd(cmd *cobra.Command, args []string) error {
 	return closing(failed, key)
 }
 
-// runSync moves what was installed and nothing else: with nothing installed
-// it installs none, since which channel to follow is install's choice. A go
-// held to one release has nowhere to move, and is said to be.
+// runSync moves only what is installed: which channel to follow is install's
+// choice.
 func runSync(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 	unlock, err := config.AcquireLock()
@@ -202,8 +194,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 	return closing(failed)
 }
 
-// applyAll makes each change in turn, after making sure mallet is there to
-// stamp with. One that fails is said and does not stop the rest.
+// applyAll makes each change; one that fails does not stop the rest.
 func applyAll(ctx context.Context, m *config.Manifest, changes []change) (done int, failed []ui.Failure) {
 	l, err := store.Layout()
 	if err == nil {
@@ -227,14 +218,9 @@ func applyAll(ctx context.Context, m *config.Manifest, changes []change) (done i
 	return done, failed
 }
 
-// apply brings one toolchain to its target release, the way gitbin installs a
-// package: the archive into the download cache, unpacked into the install's
-// own extract dir, a shim per command, and then the manifest entry.
-//
-// The manifest is the commit point. Everything before it is journalled, and a
-// failure rolls the journal back to the release the manifest still names. The
-// release the version file left is removed only after the commit, because
-// that rollback restores from it.
+// apply commits at the manifest. Everything before it is journalled and rolled
+// back on failure; the replaced release is removed only after the commit,
+// because the rollback restores from it.
 func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) error {
 	version := godl.Display(c.target.Version)
 	file, err := c.target.Archive()
@@ -246,7 +232,6 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 		return err
 	}
 	archive := filepath.Join(downloads, file.Filename)
-	// an archive already in the cache is not fetched again, and says nothing
 	if !cached(archive, file.SHA256) {
 		ui.Out("%s: asset fetching [%s]...", c.key, file.Filename)
 		if err := fetch.Download(ctx, file.URL(), archive, file.SHA256); err != nil {
@@ -323,7 +308,7 @@ func apply(ctx context.Context, m *config.Manifest, l layout.Layout, c change) e
 	return nil
 }
 
-// unpack makes stage the go the archive holds, for journal.Swap.
+// unpack extracts the archive's go tree into stage.
 func unpack(archive, stage string) error {
 	if err := os.MkdirAll(filepath.Dir(stage), 0755); err != nil {
 		return err

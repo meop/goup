@@ -26,8 +26,7 @@ func newDoctorCmd() *cobra.Command {
 	}
 }
 
-// runDoctor reads what is there and changes nothing, so it takes no lock: it
-// says whether another goup holds one.
+// runDoctor changes nothing, so it takes no lock.
 func runDoctor(cmd *cobra.Command, args []string) error {
 	l, err := store.Layout()
 	if err != nil {
@@ -56,8 +55,8 @@ func runDoctor(cmd *cobra.Command, args []string) error {
 	default:
 		for _, key := range m.Keys() {
 			e := m.Extracts[key]
-			// the version a shim runs is the one its pointer names, which a
-			// reinstall puts beside the old copy rather than over it
+			// a reinstall puts the new copy beside the old, so the pointer
+			// names the one a shim runs
 			path, ok := pointer.Target(l.VersionFilePath(key))
 			if !ok {
 				doctor.Warn(key, "no version pointer — "+l.VersionFilePath(key))

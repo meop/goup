@@ -15,8 +15,7 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// sourceDepth is how many path elements go's source has under download/:
-// go.dev/dl.
+// sourceDepth is go.dev/dl's depth under download/.
 const sourceDepth = 2
 
 func newTidyCmd() *cobra.Command {
@@ -31,9 +30,7 @@ func newTidyCmd() *cobra.Command {
 	return cmd
 }
 
-// runTidy is gitbin's tidy over ~/.goup: what is broken or orphaned is found
-// and removed by golie's tidy, and each kind is shown and confirmed on its
-// own here.
+// runTidy shows and confirms each kind of broken or orphaned item on its own.
 func runTidy(cmd *cobra.Command, args []string) error {
 	unlock, err := config.AcquireLock()
 	if err != nil {
@@ -110,8 +107,7 @@ func cleanBrokenInstalls(m *config.Manifest, dirs tidy.Dirs) bool {
 	return true
 }
 
-// cleanOrphanedBinShims removes the shims goup stamped that no toolchain
-// owns any more. A file it did not stamp is not its to clean up.
+// cleanOrphanedBinShims leaves alone a file goup did not stamp.
 func cleanOrphanedBinShims(m *config.Manifest, dirs tidy.Dirs) bool {
 	paths := tidy.FindOrphanShims(m, dirs.Bin, []string{shim.ExeName("goup")}, isShim)
 	if len(paths) == 0 {
@@ -170,8 +166,6 @@ func cleanOrphanedExtracts(m *config.Manifest, dirs tidy.Dirs) bool {
 	return true
 }
 
-// cleanOrphanedDownloads removes the cached archives of releases no
-// toolchain is on.
 func cleanOrphanedDownloads(m *config.Manifest, dirs tidy.Dirs) bool {
 	orphans := tidy.FindOrphanDownloads(m, dirs.Downloads, sourceDepth)
 	if len(orphans) == 0 {

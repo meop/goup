@@ -7,10 +7,8 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// The manifest is golie's, the one gitbin keeps: goup is gitbin with a single
-// package, so its installs are recorded the same way — "go" for the toolchain
-// that follows go's newest release, "go@1.26" for one held to a line and
-// "go@1.26.4" for one held to a release.
+// The manifest is golie's: "go" follows go's newest release, "go@1.26" a line
+// and "go@1.26.4" one release.
 type (
 	Entry    = manifest.Entry
 	Manifest = manifest.Manifest
@@ -37,7 +35,7 @@ func LoadManifest() (*Manifest, error) {
 	return manifest.Load(l.ManifestPath())
 }
 
-// SaveManifest writes the manifest; see golie's manifest.Save.
+// SaveManifest writes the manifest.
 func SaveManifest(m *Manifest) error {
 	l, err := store.Layout()
 	if err != nil {

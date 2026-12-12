@@ -13,8 +13,6 @@ import (
 	"github.com/meop/goup/internal/store"
 )
 
-// doctor on a home with nothing in it says what is missing, and what puts it
-// there, in the lines every tool built on golie prints
 func TestDoctorSaysWhatIsMissingAndWhatPutsItThere(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	t.Setenv("PATH", "")
@@ -38,8 +36,6 @@ func TestDoctorSaysWhatIsMissingAndWhatPutsItThere(t *testing.T) {
 	}
 }
 
-// the go doctor finds is the one its version pointer names: a reinstall puts
-// the new copy beside the old, as 1.27.3+<n>, rather than over it
 func TestDoctorFindsTheGoItsPointerNames(t *testing.T) {
 	t.Setenv("GOUP_TEST_HOME", t.TempDir())
 	out := capture(t)

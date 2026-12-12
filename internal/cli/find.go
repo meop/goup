@@ -25,11 +25,8 @@ func newFindCmd() *cobra.Command {
 	return cmd
 }
 
-// runFind is where a channel to install is looked up: go.dev's releases that have
-// an archive for this machine, which is what install can put here. With no
-// term it is the newest release of each line, the way uv lists pythons; a
-// term lists every release it starts (godl.Found), so a line's candidates and
-// betas are found by naming the line.
+// runFind lists only releases with an archive for this machine: what install
+// can put here.
 func runFind(cmd *cobra.Command, args []string) error {
 	m, err := config.LoadManifest()
 	if err != nil {
@@ -73,8 +70,7 @@ func runFind(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-// printReleases renders releases as versions install takes, beside the installed
-// toolchains that are on each. The name column is dropped when none is.
+// printReleases renders releases beside the installed toolchains on each.
 func printReleases(m *config.Manifest, releases []godl.Release) {
 	versions := make([]string, len(releases))
 	rows := make([][]string, len(releases))
