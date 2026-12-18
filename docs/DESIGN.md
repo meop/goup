@@ -25,10 +25,10 @@ A change to any of those is made in golie, released there (bump its `VERSION`), 
 github.com/meop/golie@v<VERSION>`. What is only goup's stays here: go.dev (`internal/godl`), what an argument is, the
 commands, and what they print.
 
-Versions are goup's own, not golie's. golie's version comparison reads `go1.28rc1` as `1.0.0` and its constraint parsing
-does not know go's names, so `godl.Compare` orders go's names (a release above its own `rc` and `beta`, `rc10` above
-`rc9`) and the line pin (`1`, `1.26`) is read with the same order. go.dev marks each release stable or not: `latest` and
-a line pin take the newest stable, and a name go.dev lists is taken as given.
+Versions are goup's own, not golie's. golie has no version comparison, and its constraint parsing does not know go's
+names, so `godl.Compare` orders go's names (a release above its own `rc` and `beta`, `rc10` above `rc9`) and the line
+pin (`1`, `1.26`) is read with the same order. go.dev marks each release stable or not: `latest` and a line pin take the
+newest stable, and a name go.dev lists is taken as given.
 
 ## Invariants
 
