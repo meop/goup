@@ -43,10 +43,9 @@ running them on another os.
 
 ## Publishing
 
-To cut a release, bump `VERSION` and push to `main`; a prerelease version (one with a `-`) publishes from an `rc-`
-branch instead. The pipeline (`.github/workflows/pipeline.yaml`) is gitbin's: version check, then validate (fmt) and the
-lint and tests on every platform and architecture it ships for, each on its own runner, then a GPG-signed tag
-`v<VERSION>` and `goreleaser release`.
+Releases follow the `git` skill: the version bump goes in the commit with the change, CI tags and publishes a version
+that has no tag yet, a stable version from `main` and a pre-release version only from its `rc-<version>` branch. Here
+the version is in `VERSION`, and a release is GoReleaser's archives, as gitbin's.
 
 ## Where the code misleads
 
