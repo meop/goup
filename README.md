@@ -14,7 +14,7 @@ goup keeps the go you run everywhere else, and keeps it up to date.
 macOS and Linux:
 
 ```sh
-curl --fail-with-body --location --no-progress-meter --url https://raw.githubusercontent.com/meop/goup/main/install.sh | sh
+curl --fail --location --no-progress-meter --url https://raw.githubusercontent.com/meop/goup/main/install.sh | sh
 ```
 
 Windows:

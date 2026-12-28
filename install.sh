@@ -21,7 +21,7 @@ esac
 
 # no GitHub API, so no rate limit and no token
 fetch() {
-  curl --fail-with-body --location --no-progress-meter "$@"
+  curl --fail --retry 3 --retry-max-time 30 --location --no-progress-meter "$@"
 }
 
 sha256_of() {
