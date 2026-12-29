@@ -36,10 +36,11 @@ GOOS=windows GOARCH=amd64 go build -o goup-windows-amd64.exe ./cmd/goup
 CI and GoReleaser set `CGO_ENABLED=0` for every target, so Linux release binaries are fully static on both
 architectures. Keep tests and release builds on the same cgo setting.
 
-CI uses `ubuntu-latest`, `macos-latest` and `windows-latest` for the native x64/Apple Silicon jobs. Linux ARM64 uses
-`ubuntu-26.04-arm`, and Windows ARM64 uses `windows-11-arm`, because these architectures have no standard floating
-latest label. CI runs the tests on Linux and Windows on x86_64 and arm64, and macOS on arm64; the dev skill covers
-running them on another os.
+CI uses `ubuntu-latest` and `windows-latest` for the native x64 jobs. Linux ARM64 uses `ubuntu-26.04-arm`, and Windows
+ARM64 uses `windows-11-arm`, because these architectures have no standard floating latest label. CI runs the tests on
+Linux and Windows on x86_64 and arm64. No code runs on macOS alone, so macOS gets no runner: Validate vets the code and
+builds its tests for darwin/arm64 instead. Code that branches on macOS brings a macOS test job back. The dev skill
+covers running the tests on another os.
 
 ## Publishing
 
